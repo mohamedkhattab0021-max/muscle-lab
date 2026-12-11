@@ -1,0 +1,16 @@
+{
+  "name": "معمل العضلات",
+  "short_name": "معمل العضلات",
+  "description": "خطط تدريب وتغذية مبنية على أرقامك: تخسيس، تضخيم، تنشيف، مكملات وكورسات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16233F",
+  "theme_color": "#16233F",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
