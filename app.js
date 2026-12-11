@@ -5,7 +5,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const app = $('#app');
-  const nf = new Intl.NumberFormat('ar-EG');
+  const nf = new Intl.NumberFormat('ar-EG-u-nu-latn');
 
   /* ---------- أيقونات ---------- */
   const IC = {
