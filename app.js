@@ -741,7 +741,7 @@
     };
     if (window.ML_VIDS && window.ML_VIDS[mk]) return go(window.ML_VIDS[mk]);
     const s = document.createElement('script');
-    s.src = 'anim/vid-' + mk + '.js';
+    s.src = 'anim/vids-' + ((ML.MOVE_CUES[mk] || {}).group || 1) + '.js';
     s.onload = () => go((window.ML_VIDS || {})[mk] || '');
     s.onerror = () => cb(null);
     document.head.appendChild(s);
