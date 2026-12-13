@@ -737,7 +737,7 @@
     if (artP) { artP.then(cb); return; }
     const one = n => new Promise(res => {
       const s = document.createElement('script');
-      s.src = 'anim/art-' + n + '.js?v=8';
+      s.src = 'anim/fig-' + n + '.js?v=8';
       s.onload = res; s.onerror = res;
       document.head.appendChild(s);
     });
