@@ -1,5 +1,5 @@
 /* معمل العضلات — عمل أوفلاين + تحديثات فورية */
-const CACHE = 'muscle-lab-v2';
+const CACHE = 'muscle-lab-v3';
 const FILES = ['./', './index.html', './app.css', './app.js', './data.js', './icon.svg', './manifest.json'];
 
 self.addEventListener('install', e => {
