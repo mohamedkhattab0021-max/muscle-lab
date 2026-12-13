@@ -517,6 +517,7 @@
       <p><b>مسؤولية الاستخدام.</b> أنت مسؤول عن الطريقة اللي بتستخدم بيها المعلومات. الأرقام تقديرية وبتختلف من شخص لآخر، والنتايج مش مضمونة.</p>
       <p><b>حدود المسؤولية.</b> التطبيق ومحتواه بيتم توفيرهم "زي ما هما" بدون أي ضمانات. مش بنتحمل أي مسؤولية عن إصابة أو ضرر أو خسارة ناتجة عن استخدام المحتوى أو الاعتماد عليه.</p>
       <p><b>الأسعار والمعلومات.</b> أي إشارة لتكلفة مكمل أو منتج هي تقدير عام وبتتغير، ومش عرض بيع ولا توصية بشراء منتج معين.</p>
+      <p><b>رسومات التمارين.</b> رسومات الحركة في التطبيق من مكتبة <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> ومستخدمة بترخيص CC BY-SA 4.0. التعديل علينا: تلوين الرسومات بباليت التطبيق فقط.</p>
       <p><b>التغييرات.</b> المحتوى ممكن يتحدّث في أي وقت. استمرارك في استخدام التطبيق معناه إنك موافق على الشروط دي.</p>
       <p class="muted small">آخر تحديث: ديسمبر 2026.</p>
     </div>
@@ -729,22 +730,19 @@
     });
   }
 
-  /* ---------- تحميل فيديو الحركة عند الطلب ---------- */
-  function loadVid(mk, cb) {
-    const go = b64 => {
-      if (!b64) return cb(null);
-      try {
-        const bin = atob(b64), arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        cb(URL.createObjectURL(new Blob([arr], { type: 'video/mp4' })));
-      } catch (e) { cb(null); }
-    };
-    if (window.ML_VIDS && window.ML_VIDS[mk]) return go(window.ML_VIDS[mk]);
-    const s = document.createElement('script');
-    s.src = 'anim/vids-' + ((ML.MOVE_CUES[mk] || {}).group || 1) + '.js';
-    s.onload = () => go((window.ML_VIDS || {})[mk] || '');
-    s.onerror = () => cb(null);
-    document.head.appendChild(s);
+  /* ---------- رسومات الحركة (SVG مرسومة من Everkinetic) ---------- */
+  let artP = null;
+  function loadArt(cb) {
+    if (window.ML_ART && Object.keys(window.ML_ART).length >= 16) return cb(window.ML_ART);
+    if (artP) { artP.then(cb); return; }
+    const one = n => new Promise(res => {
+      const s = document.createElement('script');
+      s.src = 'anim/art-' + n + '.js?v=8';
+      s.onload = res; s.onerror = res;
+      document.head.appendChild(s);
+    });
+    artP = Promise.all([one(1), one(2)]).then(() => window.ML_ART || {});
+    artP.then(cb);
   }
 
   /* ---------- شيت الحركة ---------- */
@@ -760,9 +758,11 @@
           <b>${m.gym}</b>
           <button class="icon-btn" data-close aria-label="إغلاق">✕</button>
         </div>
-        <div class="sheet-video">
-          <video muted loop playsinline preload="auto" poster=""></video>
+        <div class="sheet-move" role="img" aria-label="${m.gym}">
+          <span class="fr fr-a"></span>
+          <span class="fr fr-b"></span>
         </div>
+        <p class="credit">رسومات التمارين من <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> — CC BY-SA 4.0</p>
         <p class="tiny muted" style="margin:0 0 8px">الحركة بالبار. في نسخة البيت نفس الأداء بالدمبل.</p>
         <ul class="clean">${info.cues.map(c => `<li>${c}</li>`).join('')}</ul>
       </div>`;
@@ -770,12 +770,14 @@
     document.body.style.overflow = 'hidden';
     const close = () => { el.remove(); document.body.style.overflow = ''; };
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) close(); });
-    const v = el.querySelector('video');
-    loadVid(mk, url => {
-      if (!url) { el.querySelector('.sheet-video').innerHTML = '<p class="tiny muted" style="padding:14px;margin:0">الفيديو مش متاح دلوقتي — جرّب تحدّث الصفحة.</p>'; return; }
-      v.src = url;
-      v.play && v.play().catch(() => {});
+    loadArt(all => {
+      const a = all && all[mk];
+      const box = el.querySelector('.sheet-move');
+      if (!a) { box.innerHTML = '<p class="tiny muted" style="padding:14px;margin:0">الرسم مش متاح دلوقتي — جرّب تحدّث الصفحة.</p>'; return; }
+      const one = d => '<svg viewBox="0 0 ' + a.w + ' ' + a.h + '" aria-hidden="true"><path d="' + d + '" fill="currentColor" fill-rule="evenodd"/></svg>';
+      box.innerHTML = '<span class="fr fr-a">' + one(a.r) + '</span><span class="fr fr-b">' + one(a.t) + '</span>';
     });
+
   }
 
   document.addEventListener('click', e => {
