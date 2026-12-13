@@ -23,6 +23,7 @@
     check: '<svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M15.5 5.5h-9a2 2 0 0 0-2 2v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none"><path d="M7 9V4.5h10V9" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><rect x="4" y="9" width="16" height="7" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M7 14h10v5.5H7V14Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M10.2 8.8 15.4 12l-5.2 3.2V8.8Z" fill="currentColor"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5M12 8v.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
   };
 
@@ -572,7 +573,8 @@
           <div class="day-head"><b>${d.name}</b><span>${d.focus}</span></div>
           ${d.moves.map(mk => {
             const m = ML.MOVES[mk];
-            return `<div class="ex"><span>${moveName(mk)}</span><span>${scheme(inp.goal, m.t)}</span></div>`;
+            const has = !!(ML.MOVE_CUES && ML.MOVE_CUES[mk]);
+            return `<div class="ex"><span>${moveName(mk)}${has ? `<button class="play" data-move="${mk}" aria-label="شوف الحركة">${IC.play}</button>` : ''}</span><span>${scheme(inp.goal, m.t)}</span></div>`;
           }).join('')}
         </div>`).join('')}
       <p class="tiny muted" style="margin-top:10px">${inp.place === 'home' ? 'نسخة البيت: دمبل + وزن الجسم + مطاط. لو عندك بار وعقلة، استخدم نسخة الجيم.' : 'نسخة الجيم الكامل: بار + أجهزة + كابل.'} رتّح 48–72 ساعة بين تمرينين لنفس العضلة.</p>
@@ -726,6 +728,60 @@
       toast(done[id] ? 'الدرس اتسجل خلص' : 'الدرس اتشال من المكتمل');
     });
   }
+
+  /* ---------- تحميل فيديو الحركة عند الطلب ---------- */
+  function loadVid(mk, cb) {
+    const go = b64 => {
+      if (!b64) return cb(null);
+      try {
+        const bin = atob(b64), arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        cb(URL.createObjectURL(new Blob([arr], { type: 'video/mp4' })));
+      } catch (e) { cb(null); }
+    };
+    if (window.ML_VIDS && window.ML_VIDS[mk]) return go(window.ML_VIDS[mk]);
+    const s = document.createElement('script');
+    s.src = 'anim/vid-' + mk + '.js';
+    s.onload = () => go((window.ML_VIDS || {})[mk] || '');
+    s.onerror = () => cb(null);
+    document.head.appendChild(s);
+  }
+
+  /* ---------- شيت الحركة ---------- */
+  function openMoveSheet(mk) {
+    const info = ML.MOVE_CUES && ML.MOVE_CUES[mk];
+    if (!info) return;
+    const m = ML.MOVES[mk];
+    const el = document.createElement('div');
+    el.className = 'sheet-wrap';
+    el.innerHTML = `
+      <div class="sheet">
+        <div class="sheet-head">
+          <b>${m.gym}</b>
+          <button class="icon-btn" data-close aria-label="إغلاق">✕</button>
+        </div>
+        <div class="sheet-video">
+          <video muted loop playsinline preload="auto" poster=""></video>
+        </div>
+        <p class="tiny muted" style="margin:0 0 8px">الحركة بالبار. في نسخة البيت نفس الأداء بالدمبل.</p>
+        <ul class="clean">${info.cues.map(c => `<li>${c}</li>`).join('')}</ul>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    const close = () => { el.remove(); document.body.style.overflow = ''; };
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) close(); });
+    const v = el.querySelector('video');
+    loadVid(mk, url => {
+      if (!url) { el.querySelector('.sheet-video').innerHTML = '<p class="tiny muted" style="padding:14px;margin:0">الفيديو مش متاح دلوقتي — جرّب تحدّث الصفحة.</p>'; return; }
+      v.src = url;
+      v.play && v.play().catch(() => {});
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.play');
+    if (b) { e.preventDefault(); openMoveSheet(b.dataset.move); }
+  });
 
   /* ---------- تشغيل ---------- */
   window.addEventListener('hashchange', route);
