@@ -456,5 +456,6 @@ ul.clean li b{color:var(--text)}
 .sheet-move .fr-b{opacity:0;animation:mlCross 5s ease-in-out infinite}
 @keyframes mlCross{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.sheet-move .fr-b{animation:none;opacity:1}}
+.near-tag{font-size:11px;line-height:1.6;color:#FFB020;background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.35);border-radius:8px;padding:6px 8px;margin:0 0 8px;text-align:center}
 .credit{font-size:11px;line-height:1.7;color:var(--muted);text-align:center;margin:0 0 10px}
 .credit a{color:var(--muted);text-decoration:underline}
