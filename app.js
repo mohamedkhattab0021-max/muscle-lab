@@ -741,11 +741,22 @@
       s.onload = res; s.onerror = res;
       document.head.appendChild(s);
     });
-    artP = Promise.all([one(1), one(2)]).then(() => window.ML_ART || {});
+    artP = Promise.all([one(1), one(2), one(3)]).then(() => window.ML_ART || {});
     artP.then(cb);
   }
 
   /* ---------- شيت الحركة ---------- */
+  const EQ = { squat:'بار', hinge:'بار', bench:'بار', incline:'دمبل', row:'بار', pulldown:'كابل',
+    press:'بار', lateral:'كابل', lunge:'ماشين', legpress:'ماشين', legcurl:'ماشين', curl:'بار',
+    tri:'كابل', facepull:'كابل', calf:'بار', core:'وزن الجسم' };
+  const NEAR = {
+    row:      'Reverse Grips Bent Over Barbell Rows',
+    press:    'Seated Military Press',
+    pulldown: 'Pull Down: Underhand',
+    lateral:  'Lateral Dumbbell Raises',
+    lunge:    'Lunges: Barbell'
+  };
+
   function openMoveSheet(mk) {
     const info = ML.MOVE_CUES && ML.MOVE_CUES[mk];
     if (!info) return;
@@ -759,7 +770,7 @@
           <button class="icon-btn" data-close aria-label="إغلاق">✕</button>
         </div>
         <div class="sheet-art"></div>
-        <p class="tiny muted" style="margin:0 0 8px">الحركة بالبار. في نسخة البيت نفس الأداء بالدمبل.</p>
+        <p class="tiny muted" style="margin:0 0 8px">الأداة في الجيم: ${EQ[mk] || 'وزن الجسم'}. في نسخة البيت: ${m.home}.</p>
         <ul class="clean">${info.cues.map(c => `<li>${c}</li>`).join('')}</ul>
       </div>`;
     document.body.appendChild(el);
@@ -771,7 +782,9 @@
       const box = el.querySelector('.sheet-art');
       if (!a) { if (box) box.remove(); return; }
       const one = d => '<svg viewBox="0 0 ' + a.w + ' ' + a.h + '" aria-hidden="true"><path d="' + d + '" fill="currentColor" fill-rule="evenodd"/></svg>';
-      box.innerHTML = '<div class="sheet-move" role="img" aria-label="' + m.gym + '">'
+      const near = NEAR[mk];
+      box.innerHTML = (near ? '<p class="near-tag">حركة قريبة: ' + near + ' — مش نفس التمرين</p>' : '')
+        + '<div class="sheet-move" role="img" aria-label="' + m.gym + '">'
         + '<span class="fr fr-a">' + one(a.r) + '</span><span class="fr fr-b">' + one(a.t) + '</span></div>'
         + '<p class="credit">رسومات التمارين من <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> — '
         + 'بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. '
