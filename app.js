@@ -517,7 +517,7 @@
       <p><b>مسؤولية الاستخدام.</b> أنت مسؤول عن الطريقة اللي بتستخدم بيها المعلومات. الأرقام تقديرية وبتختلف من شخص لآخر، والنتايج مش مضمونة.</p>
       <p><b>حدود المسؤولية.</b> التطبيق ومحتواه بيتم توفيرهم "زي ما هما" بدون أي ضمانات. مش بنتحمل أي مسؤولية عن إصابة أو ضرر أو خسارة ناتجة عن استخدام المحتوى أو الاعتماد عليه.</p>
       <p><b>الأسعار والمعلومات.</b> أي إشارة لتكلفة مكمل أو منتج هي تقدير عام وبتتغير، ومش عرض بيع ولا توصية بشراء منتج معين.</p>
-      <p><b>رسومات التمارين.</b> رسومات الحركة في التطبيق من مكتبة <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> ومستخدمة بترخيص CC BY-SA 4.0. التعديل علينا: تلوين الرسومات بباليت التطبيق فقط.</p>
+      <p><b>رسومات التمارين.</b> رسومات الحركة في التطبيق من مكتبة <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> ومستخدمة بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. التعديل علينا: تلوين الرسومات بباليت التطبيق فقط (تغيير الألوان)، ومفيش تغيير في شكل الحركة.</p>
       <p><b>التغييرات.</b> المحتوى ممكن يتحدّث في أي وقت. استمرارك في استخدام التطبيق معناه إنك موافق على الشروط دي.</p>
       <p class="muted small">آخر تحديث: ديسمبر 2026.</p>
     </div>
@@ -733,7 +733,7 @@
   /* ---------- رسومات الحركة (SVG مرسومة من Everkinetic) ---------- */
   let artP = null;
   function loadArt(cb) {
-    if (window.ML_ART && Object.keys(window.ML_ART).length >= 16) return cb(window.ML_ART);
+    if (window.ML_ART && window.ML_ART.squat && window.ML_ART.calf) return cb(window.ML_ART);
     if (artP) { artP.then(cb); return; }
     const one = n => new Promise(res => {
       const s = document.createElement('script');
@@ -758,11 +758,7 @@
           <b>${m.gym}</b>
           <button class="icon-btn" data-close aria-label="إغلاق">✕</button>
         </div>
-        <div class="sheet-move" role="img" aria-label="${m.gym}">
-          <span class="fr fr-a"></span>
-          <span class="fr fr-b"></span>
-        </div>
-        <p class="credit">رسومات التمارين من <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> — CC BY-SA 4.0</p>
+        <div class="sheet-art"></div>
         <p class="tiny muted" style="margin:0 0 8px">الحركة بالبار. في نسخة البيت نفس الأداء بالدمبل.</p>
         <ul class="clean">${info.cues.map(c => `<li>${c}</li>`).join('')}</ul>
       </div>`;
@@ -772,10 +768,14 @@
     el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) close(); });
     loadArt(all => {
       const a = all && all[mk];
-      const box = el.querySelector('.sheet-move');
-      if (!a) { box.innerHTML = '<p class="tiny muted" style="padding:14px;margin:0">الرسم مش متاح دلوقتي — جرّب تحدّث الصفحة.</p>'; return; }
+      const box = el.querySelector('.sheet-art');
+      if (!a) { if (box) box.remove(); return; }
       const one = d => '<svg viewBox="0 0 ' + a.w + ' ' + a.h + '" aria-hidden="true"><path d="' + d + '" fill="currentColor" fill-rule="evenodd"/></svg>';
-      box.innerHTML = '<span class="fr fr-a">' + one(a.r) + '</span><span class="fr fr-b">' + one(a.t) + '</span>';
+      box.innerHTML = '<div class="sheet-move" role="img" aria-label="' + m.gym + '">'
+        + '<span class="fr fr-a">' + one(a.r) + '</span><span class="fr fr-b">' + one(a.t) + '</span></div>'
+        + '<p class="credit">رسومات التمارين من <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> — '
+        + 'بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. '
+        + 'التعديل: تلوين الرسومات بباليت التطبيق فقط.</p>';
     });
 
   }
